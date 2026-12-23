@@ -14,35 +14,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
-        run: |
-          mkdir extracted
-          unzip -q FF_XP_Calculator_Android_Project.zip -d extracted
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Check Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME/platforms"
-          ls "$ANDROID_HOME/build-tools"
+      - name: Instalar SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.9'
 
-      - name: Build APK
-        run: |
-          gradle --no-daemon \
-          -p extracted/FF_XP_Calculator assembleDebug
+      - name: Criar APK
+        run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Enviar APK
         uses: actions/upload-artifact@v4
         with:
-          name: FF-XP-Calculator-APK
-          path: extracted/FF_XP_Calculator/app/build/outputs/apk/debug/app-debug.apk
+          name: FF-XP-Calculator-v1.1
+          path: app/build/outputs/apk/debug/app-debug.apk
